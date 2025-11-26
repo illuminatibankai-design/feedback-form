@@ -1,3 +1,4 @@
+
 import { initializeApp, getApps } from "firebase/app";
 
 // Your web app's Firebase configuration
@@ -12,8 +13,15 @@ const firebaseConfig = {
 
 // Initialize Firebase
 let app;
-if (!getApps().length) {
+// Check if we're on the server and if keys are missing
+if (typeof window === "undefined" && !firebaseConfig.apiKey) {
+    // Do not initialize on the server if keys are not present (build time)
+    app = null;
+} else if (!getApps().length) {
   app = initializeApp(firebaseConfig);
+} else {
+  app = getApps()[0];
 }
+
 
 export { app };
