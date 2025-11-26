@@ -1,0 +1,64 @@
+{
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "Avatar for a user named Alex",
+      "imageUrl": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjEwMzE4OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "Avatar for a user named Bella",
+      "imageUrl": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjEwMzE4OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "user-avatar-3",
+      "description": "Avatar for a user named Charlie",
+      "imageUrl": "https://images.unsplash.com/photo-1590086782792-42dd2350140d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxwZXJzb24lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjEwMzE4OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    },
+    {
+      "id": "idea-thumb-1",
+      "description": "Thumbnail for a tech gadget idea",
+      "imageUrl": "https://images.unsplash.com/photo-1735197087482-9bda482f6204?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx0ZWNoJTIwZ2FkZ2V0fGVufDB8fHx8MTc2MTEwMDczOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech gadget"
+    },
+    {
+      "id": "idea-thumb-2",
+      "description": "Thumbnail for a sustainable product idea",
+      "imageUrl": "https://images.unsplash.com/photo-1582615898460-27edaca5e56c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c3VzdGFpbmFibGUlMjBwcm9kdWN0fGVufDB8fHx8MTc2MTAyODYzMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sustainable product"
+    },
+    {
+      "id": "idea-thumb-3",
+      "description": "Thumbnail for a fashion accessory idea",
+      "imageUrl": "https://images.unsplash.com/photo-1566405599386-7f42dde888ce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxmYXNoaW9uJTIwYWNjZXNzb3J5fGVufDB8fHx8MTc2MTAyNzQzN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fashion accessory"
+    },
+    {
+      "id": "poll-option-1a",
+      "description": "First option for a poll about design A",
+      "imageUrl": "https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMGRlc2lnbnxlbnwwfHx8fDE3NjEwODU4MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract design"
+    },
+    {
+      "id": "poll-option-1b",
+      "description": "Second option for a poll about design B",
+      "imageUrl": "https://images.unsplash.com/photo-1628795743560-18d44cd5130e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtaW5pbWFsaXN0JTIwZGVzaWdufGVufDB8fHx8MTc2MTA0MjE4OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "minimalist design"
+    },
+    {
+      "id": "poll-option-2a",
+      "description": "First option for a color scheme poll",
+      "imageUrl": "https://images.unsplash.com/photo-1608556984739-26328c578559?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb2xvciUyMHBhbGV0dGV8ZW58MHx8fHwxNzYxMDY1MzAyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "color palette"
+    },
+    {
+      "id": "poll-option-2b",
+      "description": "Second option for a color scheme poll",
+      "imageUrl": "https://images.unsplash.com/photo-1704827466488-7933d65e8044?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx2aWJyYW50JTIwY29sb3JzfGVufDB8fHx8MTc2MTExMzQ3NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vibrant colors"
+    }
+  ]
+}
