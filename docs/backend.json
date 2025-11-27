@@ -66,6 +66,22 @@
       },
       "required": ["id", "authorId", "companyName", "category", "message"]
     },
+    "Startup": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Startup",
+        "type": "object",
+        "description": "Represents a startup listed by a user.",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "authorId": { "type": "string" },
+          "name": { "type": "string" },
+          "website": { "type": "string", "format": "uri" },
+          "description": { "type": "string" },
+          "logoUrl": { "type": "string", "format": "uri" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "authorId", "name", "website", "description", "logoUrl"]
+    },
     "ChatMessage": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ChatMessage",
@@ -143,6 +159,10 @@
         "definition": { "schema": { "$ref": "#/entities/Poll" }, "description": "Stores polls created by users." }
       },
       {
+        "path": "/startups/{startupId}",
+        "definition": { "schema": { "$ref": "#/entities/Startup" }, "description": "Stores startups listed by users." }
+      },
+      {
         "path": "/chat_messages/{chatMessageId}",
         "definition": { "schema": { "$ref": "#/entities/ChatMessage" }, "description": "Stores individual chat messages." }
       },
@@ -153,6 +173,6 @@
     ]
   },
   "storage": {
-    "rules": "rules_version = '2';\nservice firebase.storage {\n  match /b/{bucket}/o {\n    match /ideas/{allPaths=**} {\n      allow read: if true;\n      allow write: if request.auth != null;\n    }\n  }\n}\n"
+    "rules": "rules_version = '2';\nservice firebase.storage {\n  match /b/{bucket}/o {\n    match /ideas/{allPaths=**} {\n      allow read: if true;\n      allow write: if request.auth != null;\n    }\n    match /logos/{allPaths=**} {\n      allow read: if true;\n      allow write: if request.auth != null;\n    }\n  }\n}\n"
   }
 }

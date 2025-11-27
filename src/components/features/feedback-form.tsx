@@ -13,9 +13,9 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Send, CheckCircle, Building, Sparkles, Search, Rocket } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useFirestore, addDocumentNonBlocking } from "@/firebase";
-import { collection, serverTimestamp } from "firebase/firestore";
-import { useRouter } from "next/navigation";
+import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { initializeApp, getApps } from "firebase/app";
+import { firebaseConfig } from "@/firebase/config";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -37,23 +37,7 @@ const companies = [
   { name: "McDonald's", domain: "mcdonalds.com" },
   { name: "Starbucks", domain: "starbucks.com" },
   { name: "Disney", domain: "disney.com" },
-  { name: "Toyota", domain: "toyota.com" },
-  { name: "Mercedes-Benz", domain: "mercedes-benz.com" },
-  { name: "BMW", domain: "bmw.com" },
-  { name: "Samsung", domain: "samsung.com" },
-  { name: "Sony", domain: "sony.com" },
-  { name: "Intel", domain: "intel.com" },
-  { name: "Nvidia", domain: "nvidia.com" },
-  { name: "Adobe", domain: "adobe.com" },
-  { name: "Salesforce", domain: "salesforce.com" },
-  { name: "Oracle", domain: "oracle.com" },
-  { name: "IBM", domain: "ibm.com" },
-  { name: "Uber", domain: "uber.com" },
-  { name: "Airbnb", domain: "airbnb.com" },
-  { name: "Twitter", domain: "x.com" },
-  { name: "LinkedIn", domain: "linkedin.com" },
 ];
-
 
 const formSchema = z.object({
   companyName: z.string().min(1, { message: "Please select a company." }),
@@ -61,14 +45,14 @@ const formSchema = z.object({
   message: z.string().min(10, { message: "Feedback must be at least 10 characters." }),
 });
 
+const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+const db = getFirestore(app);
+
 export function FeedbackForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const router = useRouter();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -83,31 +67,13 @@ export function FeedbackForm() {
     form.setValue("companyName", companyName, { shouldValidate: true });
   };
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      toast({
-        variant: "destructive",
-        title: "Not authenticated",
-        description: "You need to be logged in to submit feedback.",
-      });
-      router.push('/?auth=true');
-      return;
-    }
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsSubmitting(true);
-    
-    const feedbackCollection = collection(firestore, "users", user.uid, "feedback");
     try {
-      addDocumentNonBlocking(feedbackCollection, {
+      await addDoc(collection(db, "feedback"), {
         ...values,
-        authorId: user.uid,
         createdAt: serverTimestamp(),
       });
-      
-      // Placeholder for future email sending logic
-      const companyEmail = `feedback@${companies.find(c => c.name === values.companyName)?.domain}`;
-      console.log(`Placeholder: Preparing to send feedback email to ${companyEmail}`);
-
-
       toast({
           title: "Feedback Sent!",
           description: `Your feedback for ${values.companyName} has been submitted.`,
@@ -115,7 +81,6 @@ export function FeedbackForm() {
       });
       form.reset();
       setSelectedCompany(null);
-      router.refresh();
     } catch (error) {
         console.error("Error submitting feedback:", error);
         toast({
@@ -133,7 +98,7 @@ export function FeedbackForm() {
   );
 
   return (
-    <div className="w-full space-y-8">
+    <div className="w-full max-w-2xl space-y-8">
       <div className="text-center p-4 rounded-lg bg-gradient-to-r from-primary to-purple-500 text-primary-foreground shadow-lg">
         <h1 className="text-3xl font-bold tracking-tight flex items-center justify-center gap-2">
             <Sparkles className="w-6 h-6"/>
@@ -187,7 +152,6 @@ export function FeedbackForm() {
                                 width={80}
                                 height={80}
                                 className="rounded-md object-contain w-16 h-16 md:w-20 md:h-20 p-2"
-                                data-ai-hint={`${company.name} logo`}
                             />
                              <p className="mt-2 text-xs md:text-sm font-medium text-center truncate">{company.name}</p>
                         </CardContent>

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { firebaseConfig } from '@/firebase/config';
@@ -22,6 +23,11 @@ export function initializeFirebase() {
     } catch (e) {
       if (process.env.NODE_ENV === "production") {
         console.warn('Automatic initialization failed. Falling back to firebaseConfig.', e);
+      }
+      // if firebaseConfig is not complete, this will throw, and that's okay
+      if (!firebaseConfig.apiKey) {
+        console.error("Firebase config is missing API key. Firebase will not be initialized.");
+        return { firebaseApp: null, auth: null, firestore: null };
       }
       return getSdks(initializeApp(firebaseConfig));
     }
@@ -117,3 +123,5 @@ export {
     FirestorePermissionError,
     errorEmitter
 };
+
+    

@@ -28,10 +28,7 @@ service cloud.firestore {
     }
 
     match /ideas/{ideaId} {
-      // DEFINITIVE FIX: Explicitly allow public read access for lists and individual documents.
       allow get, list: if true;
-      
-      // Write operations (create, update, delete) are restricted to the author.
       allow write: if isOwner(request.resource.data.authorId);
 
       match /comments/{commentId} {
@@ -46,6 +43,12 @@ service cloud.firestore {
       allow create: if isOwner(request.resource.data.authorId);
       allow update: if isOwner(resource.data.authorId) || (isSignedIn() && request.resource.data.keys().hasOnly(['votesA', 'votesB']));
       allow delete: if isOwner(resource.data.authorId);
+    }
+    
+    match /startups/{startupId} {
+      allow read: if true;
+      allow create: if isOwner(request.resource.data.authorId);
+      allow update, delete: if isOwner(resource.data.authorId);
     }
 
     match /chat_messages/{chatMessageId} {
