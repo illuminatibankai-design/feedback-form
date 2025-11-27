@@ -1,9 +1,12 @@
-import { FeedbackForm } from '@/components/features/feedback-form';
+"use client"
+import { NewPostForm } from '@/components/features/new-post-form';
+import { IdeaFeed } from '@/components/features/idea-feed';
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-24 bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-blue-950">
-      <FeedbackForm />
-    </main>
+    <div className="space-y-6 animate-fade-in">
+      <NewPostForm />
+      <IdeaFeed />
+    </div>
   );
 }
