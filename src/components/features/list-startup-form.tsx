@@ -1,4 +1,3 @@
-
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,13 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Rocket, UploadCloud, CheckCircle, X } from "lucide-react";
 import { useState, ChangeEvent } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useUser } from "@/firebase";
-import { getFirestore, collection, serverTimestamp, addDoc } from "firebase/firestore";
+import { useUser, useFirestore, useFirebaseApp, addDocumentNonBlocking } from "@/firebase";
+import { collection, serverTimestamp } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { initializeApp, getApps } from "firebase/app";
-import { firebaseConfig } from "@/firebase/config";
 
 const listStartupSchema = z.object({
   name: z.string().min(2, { message: "Startup name must be at least 2 characters." }),
@@ -26,17 +23,14 @@ const listStartupSchema = z.object({
   description: z.string().min(20, { message: "Description must be at least 20 characters." }),
 });
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const firestore = getFirestore(app);
-const storage = getStorage(app);
-
-
 export function ListStartupForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const { user } = useUser();
+  const firestore = useFirestore();
+  const firebaseApp = useFirebaseApp();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof listStartupSchema>>({
@@ -74,17 +68,19 @@ export function ListStartupForm() {
 
   async function onSubmit(values: z.infer<typeof listStartupSchema>) {
     if (!user) {
-      router.push('/?auth=true');
+      router.push('?auth=true');
       return;
     }
     if (!logoFile) {
         toast({ variant: "destructive", title: "Logo required", description: "Please upload a logo for your startup." });
         return;
     }
+    if(!firestore || !firebaseApp) return;
 
     setIsSubmitting(true);
 
     try {
+        const storage = getStorage(firebaseApp);
         const logoPath = `logos/${user.uid}/${Date.now()}_${logoFile.name}`;
         const storageRef = ref(storage, logoPath);
         const snapshot = await uploadBytes(storageRef, logoFile);
@@ -98,7 +94,7 @@ export function ListStartupForm() {
             createdAt: serverTimestamp(),
         };
 
-        await addDoc(startupsCollection, startupData);
+        await addDocumentNonBlocking(startupsCollection, startupData);
 
         toast({
             title: "Startup Listed!",
@@ -210,5 +206,3 @@ export function ListStartupForm() {
     </Card>
   );
 }
-
-    

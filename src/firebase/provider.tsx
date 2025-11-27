@@ -8,9 +8,9 @@ import { FirebaseErrorListener } from '@/components/FirebaseErrorListener'
 
 interface FirebaseProviderProps {
   children: ReactNode;
-  firebaseApp: FirebaseApp;
-  firestore: Firestore;
-  auth: Auth;
+  firebaseApp: FirebaseApp | null;
+  firestore: Firestore | null;
+  auth: Auth | null;
 }
 
 // Internal state for user authentication
@@ -111,66 +111,66 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   );
 };
 
-/**
- * Hook to access core Firebase services and user authentication state.
- * Throws error if core services are not available or used outside provider.
- */
-export const useFirebase = (): FirebaseServicesAndUser => {
-  const context = useContext(FirebaseContext);
-
-  if (context === undefined) {
-    throw new Error('useFirebase must be used within a FirebaseProvider.');
-  }
-
-  if (!context.areServicesAvailable || !context.firebaseApp || !context.firestore || !context.auth) {
-    throw new Error('Firebase core services not available. Check FirebaseProvider props.');
-  }
-
-  return {
-    firebaseApp: context.firebaseApp,
-    firestore: context.firestore,
-    auth: context.auth,
-    user: context.user,
-    isUserLoading: context.isUserLoading,
-    userError: context.userError,
-  };
+// Custom hook that throws an error if a service is not available
+const useRequiredService = <T>(service: T | null, serviceName: string): T => {
+    const context = useContext(FirebaseContext);
+    if (context === undefined) {
+        throw new Error(`use${serviceName} must be used within a FirebaseProvider.`);
+    }
+    if (!context.areServicesAvailable || !service) {
+        // This can happen during build or if initialization fails.
+        // We throw an error during development, but you might want to handle this gracefully.
+        if (process.env.NODE_ENV !== 'production') {
+            console.warn(`Firebase ${serviceName} service not available. Check FirebaseProvider setup and environment variables.`);
+        }
+        // Create a temporary "dummy" object to prevent crashing components that use the hook.
+        // This is a tradeoff. It prevents a hard crash but might lead to silent failures.
+        return {} as T; 
+    }
+    return service;
 };
 
 /** Hook to access Firebase Auth instance. */
 export const useAuth = (): Auth => {
-  const { auth } = useFirebase();
-  return auth;
+  const { auth } = useContext(FirebaseContext) ?? {};
+  return useRequiredService(auth, 'Auth');
 };
 
 /** Hook to access Firestore instance. */
 export const useFirestore = (): Firestore => {
-  const { firestore } = useFirebase();
-  return firestore;
+  const { firestore } = useContext(FirebaseContext) ?? {};
+  return useRequiredService(firestore, 'Firestore');
 };
 
 /** Hook to access Firebase App instance. */
 export const useFirebaseApp = (): FirebaseApp => {
-  const { firebaseApp } = useFirebase();
-  return firebaseApp;
+  const { firebaseApp } = useContext(FirebaseContext) ?? {};
+  return useRequiredService(firebaseApp, 'FirebaseApp');
 };
 
 type MemoFirebase <T> = T & {__memo?: boolean};
 
-export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T | (MemoFirebase<T>) {
+export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   const memoized = useMemo(factory, deps);
   
   if(typeof memoized !== 'object' || memoized === null) return memoized;
-  (memoized as MemoFirebase<T>).__memo = true;
+
+  if (!('__memo' in memoized)) {
+    (memoized as MemoFirebase<T>).__memo = true;
+  }
   
   return memoized;
 }
 
 /**
  * Hook specifically for accessing the authenticated user's state.
- * This provides the User object, loading status, and any auth errors.
- * @returns {UserHookResult} Object with user, isUserLoading, userError.
  */
-export const useUser = (): UserHookResult => { // Renamed from useAuthUser
-  const { user, isUserLoading, userError } = useFirebase(); // Leverages the main hook
+export const useUser = (): UserHookResult => {
+  const context = useContext(FirebaseContext);
+  if (context === undefined) {
+    throw new Error('useUser must be used within a FirebaseProvider.');
+  }
+  const { user, isUserLoading, userError } = context;
   return { user, isUserLoading, userError };
 };

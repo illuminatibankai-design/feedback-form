@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -59,7 +58,6 @@ function LoginForm({ onSwitch }: { onSwitch: () => void }) {
                     email: user.email,
                     profileImageUrl: user.photoURL,
                 };
-                // Use await here to ensure profile is created before app proceeds
                 await setDoc(userDocRef, userData);
             }
         } catch (error) {
