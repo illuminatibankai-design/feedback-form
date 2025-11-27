@@ -9,7 +9,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { Send, CheckCircle, Building, Sparkles, Search } from "lucide-react";
+import { Send, CheckCircle, Building, Sparkles, Search, Rocket } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
@@ -17,6 +17,7 @@ import { app } from "@/firebase/config"; // Assuming you export initialized app
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 
 const companies = [
   { name: "Apple", domain: "apple.com" },
@@ -100,7 +101,14 @@ export function FeedbackForm() {
             <Sparkles className="w-6 h-6"/>
             Feedback Form
         </h1>
-        <p className="text-primary-foreground/80 mt-1">Got a brilliant idea for a company? Share it here and help them improve.</p>
+        <div className="mt-2">
+          <Button asChild variant="secondary" className="bg-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/30">
+              <Link href="/list-startup">
+                  <Rocket className="mr-2 h-4 w-4" />
+                  List Your Startup
+              </Link>
+          </Button>
+        </div>
       </div>
       
       <div className="space-y-4">
