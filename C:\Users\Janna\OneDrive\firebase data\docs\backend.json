@@ -1,0 +1,178 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Ideation Station platform.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the user.", "format": "uuid" },
+        "username": { "type": "string", "description": "The username of the user." },
+        "email": { "type": "string", "description": "The email address of the user.", "format": "email" },
+        "profileImageUrl": { "type": "string", "description": "URL of the user's profile image.", "format": "uri" }
+      },
+      "required": ["id", "username", "email"]
+    },
+    "Idea": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Idea",
+      "type": "object",
+      "description": "Represents a creative product idea submitted by a user.",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier for the idea.", "format": "uuid" },
+        "authorId": { "type": "string", "description": "Reference to the User who created the idea." },
+        "title": { "type": "string", "description": "The title of the idea." },
+        "description": { "type": "string", "description": "A detailed description of the idea." },
+        "mediaUrls": { "type": "array", "items": { "type": "string" }, "description": "URLs of media files." },
+        "createdAt": { "type": "string", "description": "Timestamp when the idea was created.", "format": "date-time" },
+        "likes": { "type": "number", "description": "Number of likes for the idea." },
+        "comments": { "type": "number", "description": "Number of comments on the idea." }
+      },
+      "required": ["id", "authorId", "title", "description"]
+    },
+    "Comment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Comment",
+      "type": "object",
+      "description": "Represents a comment on an idea.",
+      "properties": {
+        "id": { "type": "string" }, "authorId": { "type": "string" }, "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "text", "createdAt"]
+    },
+    "Poll": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Poll",
+      "type": "object",
+      "description": "Represents a poll with two image options.",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" }, "authorId": { "type": "string" },
+        "imageAUrl": { "type": "string", "format": "uri" }, "imageBUrl": { "type": "string", "format": "uri" },
+        "votesA": { "type": "number" }, "votesB": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "imageAUrl", "imageBUrl", "votesA", "votesB"]
+    },
+    "Feedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Feedback",
+      "type": "object",
+      "description": "Represents feedback submitted by a user.",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" }, "authorId": { "type": "string" },
+        "companyName": { "type": "string" }, "category": { "type": "string" }, "message": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "authorId", "companyName", "category", "message"]
+    },
+    "Startup": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Startup",
+        "type": "object",
+        "description": "Represents a startup listed by a user.",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "authorId": { "type": "string" },
+          "name": { "type": "string" },
+          "website": { "type": "string", "format": "uri" },
+          "description": { "type": "string" },
+          "logoUrl": { "type": "string", "format": "uri" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        },
+        "required": ["id", "authorId", "name", "website", "description", "logoUrl"]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single message in a user chat.",
+      "properties": {
+        "id": { "type": "string", "format": "uuid" }, "senderId": { "type": "string" },
+        "receiverId": { "type": "string" }, "message": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "receiverId", "message", "timestamp"]
+    },
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents a community event.",
+      "properties": {
+        "id": { "type": "string" }, "creatorId": { "type": "string" }, "title": { "type": "string" },
+        "description": { "type": "string" }, "imageUrl": { "type": "string", "format": "uri" },
+        "location": { "type": "string" }, "startTime": { "type": "string", "format": "date-time" },
+        "attendees": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id", "creatorId", "title", "startTime"]
+    },
+    "FriendRequest": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "FriendRequest",
+        "type": "object",
+        "description": "Represents a friend request from one user to another.",
+        "properties": {
+            "from": { "type": "string" }, "to": { "type": "string" }, "status": { "type": "string", "enum": ["pending", "accepted", "declined"] }
+        },
+        "required": ["from", "to", "status"]
+    },
+    "Setting": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "title": "Setting",
+        "type": "object",
+        "description": "User-specific application settings.",
+        "properties": {
+            "notifications": { "type": "object", "properties": { "email": { "type": "boolean" }, "push": { "type": "boolean" } } },
+            "privacy": { "type": "object", "properties": { "profileVisibility": { "type": "string", "enum": ["public", "friends", "private"] } } }
+        }
+    }
+  },
+  "auth": {
+    "providers": ["password", "anonymous", "google.com"]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/User" },
+          "description": "Stores user profile data.",
+          "subcollections": [
+            { "path": "feedback/{feedbackId}", "definition": { "schema": { "$ref": "#/entities/Feedback" } } },
+            { "path": "settings/{settingId}", "definition": { "schema": { "$ref": "#/entities/Setting" } } },
+            { "path": "friends/{friendId}", "definition": { "schema": {"type": "object", "properties": {"userId": {"type": "string" } } } } },
+            { "path": "friendRequests/{requestId}", "definition": { "schema": { "$ref": "#/entities/FriendRequest" } } }
+          ]
+        }
+      },
+      {
+        "path": "/ideas/{ideaId}",
+        "definition": {
+          "schema": { "$ref": "#/entities/Idea" },
+          "description": "Stores ideas created by users.",
+          "subcollections": [{ "path": "comments/{commentId}", "definition": { "schema": { "$ref": "#/entities/Comment" } } }]
+        }
+      },
+      {
+        "path": "/polls/{pollId}",
+        "definition": { "schema": { "$ref": "#/entities/Poll" }, "description": "Stores polls created by users." }
+      },
+      {
+        "path": "/startups/{startupId}",
+        "definition": { "schema": { "$ref": "#/entities/Startup" }, "description": "Stores startups listed by users." }
+      },
+      {
+        "path": "/chat_messages/{chatMessageId}",
+        "definition": { "schema": { "$ref": "#/entities/ChatMessage" }, "description": "Stores individual chat messages." }
+      },
+      {
+        "path": "/events/{eventId}",
+        "definition": { "schema": { "$ref": "#/entities/Event" }, "description": "Stores community events." }
+      }
+    ]
+  },
+  "storage": {
+    "rules": "rules_version = '2';\nservice firebase.storage {\n  match /b/{bucket}/o {\n    match /ideas/{allPaths=**} {\n      allow read: if true;\n      allow write: if request.auth != null;\n    }\n    match /logos/{allPaths=**} {\n      allow read: if true;\n      allow write: if request.auth != null;\n    }\n  }\n}\n"
+  }
+}

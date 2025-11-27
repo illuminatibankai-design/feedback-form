@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      match /feedback/{feedbackId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /settings/{settingId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /friends/{friendId} {
+        allow read, write: if isOwner(userId);
+      }
+      match /friendRequests/{requestId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    match /ideas/{ideaId} {
+      allow get, list: if true;
+      allow write: if isOwner(request.resource.data.authorId);
+
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isSignedIn();
+        allow update, delete: if isOwner(resource.data.authorId);
+      }
+    }
+
+    match /polls/{pollId} {
+      allow read: if true;
+      allow create: if isOwner(request.resource.data.authorId);
+      allow update: if isOwner(resource.data.authorId) || (isSignedIn() && request.resource.data.keys().hasOnly(['votesA', 'votesB']));
+      allow delete: if isOwner(resource.data.authorId);
+    }
+    
+    match /startups/{startupId} {
+      allow read: if true;
+      allow create: if isOwner(request.resource.data.authorId);
+      allow update, delete: if isOwner(resource.data.authorId);
+    }
+
+    match /chat_messages/{chatMessageId} {
+      allow read, create: if isSignedIn() && (request.resource.data.senderId == request.auth.uid || request.resource.data.receiverId == request.auth.uid);
+      allow update, delete: if false; 
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isOwner(request.resource.data.creatorId);
+    }
+  }
+}
