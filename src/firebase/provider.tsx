@@ -32,18 +32,8 @@ export interface FirebaseContextState {
   userError: Error | null; // Error from auth listener
 }
 
-// Return type for useFirebase()
-export interface FirebaseServicesAndUser {
-  firebaseApp: FirebaseApp;
-  firestore: Firestore;
-  auth: Auth;
-  user: User | null;
-  isUserLoading: boolean;
-  userError: Error | null;
-}
-
 // Return type for useUser() - specific to user auth state
-export interface UserHookResult { // Renamed from UserAuthHookResult for consistency if desired, or keep as UserAuthHookResult
+export interface UserHookResult { 
   user: User | null;
   isUserLoading: boolean;
   userError: Error | null;
@@ -74,7 +64,7 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
       return;
     }
 
-    setUserAuthState({ user: null, isUserLoading: true, userError: null }); // Reset on auth instance change
+    setUserAuthState({ user: auth.currentUser, isUserLoading: true, userError: null }); // Set initial user, start loading
 
     const unsubscribe = onAuthStateChanged(
       auth,
@@ -118,34 +108,27 @@ const useRequiredService = <T>(service: T | null, serviceName: string): T => {
         throw new Error(`use${serviceName} must be used within a FirebaseProvider.`);
     }
     if (!context.areServicesAvailable || !service) {
-        // This can happen during build or if initialization fails.
-        // We throw an error during development, but you might want to handle this gracefully.
-        if (process.env.NODE_ENV !== 'production') {
-            console.warn(`Firebase ${serviceName} service not available. Check FirebaseProvider setup and environment variables.`);
-        }
-        // Create a temporary "dummy" object to prevent crashing components that use the hook.
-        // This is a tradeoff. It prevents a hard crash but might lead to silent failures.
-        return {} as T; 
+        throw new Error(`Firebase ${serviceName} service not available. Check FirebaseProvider setup and environment variables.`);
     }
     return service;
 };
 
 /** Hook to access Firebase Auth instance. */
-export const useAuth = (): Auth => {
+export const useAuth = (): Auth | null => {
   const { auth } = useContext(FirebaseContext) ?? {};
-  return useRequiredService(auth, 'Auth');
+  return auth;
 };
 
 /** Hook to access Firestore instance. */
-export const useFirestore = (): Firestore => {
+export const useFirestore = (): Firestore | null => {
   const { firestore } = useContext(FirebaseContext) ?? {};
-  return useRequiredService(firestore, 'Firestore');
+  return firestore;
 };
 
 /** Hook to access Firebase App instance. */
-export const useFirebaseApp = (): FirebaseApp => {
+export const useFirebaseApp = (): FirebaseApp | null => {
   const { firebaseApp } = useContext(FirebaseContext) ?? {};
-  return useRequiredService(firebaseApp, 'FirebaseApp');
+  return firebaseApp;
 };
 
 type MemoFirebase <T> = T & {__memo?: boolean};

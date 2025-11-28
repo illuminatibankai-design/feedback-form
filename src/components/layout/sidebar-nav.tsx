@@ -23,9 +23,9 @@ import { useUser } from "@/firebase";
 
 const mainNav = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/profile", label: "Profile", icon: User },
-  { href: "/chat", label: "Messages", icon: MessageSquare },
-  { href: "/friends", label: "Friends", icon: Users },
+  { href: "/profile", label: "Profile", icon: User, protected: true },
+  { href: "/chat", label: "Messages", icon: MessageSquare, protected: true },
+  { href: "/friends", label: "Friends", icon: Users, protected: true },
   { href: "/polls", label: "Polls", icon: BarChart2 },
   { href: "/feedback", label: "Feedback", icon: Heart },
 
@@ -44,7 +44,7 @@ export function SidebarNav() {
     <div className="py-2">
         {title && <h3 className="px-4 mb-2 text-sm font-semibold text-muted-foreground">{title}</h3>}
         <SidebarMenu>
-            {items.map((item) => (
+            {items.filter(item => !item.protected || user).map((item) => (
             <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
                 asChild

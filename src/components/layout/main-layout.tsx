@@ -40,9 +40,11 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   }, []);
   
   const handleSignOut = async () => {
-    await auth.signOut();
-    router.push('/');
-    router.refresh();
+    if (auth) {
+      await auth.signOut();
+      router.push('/');
+      router.refresh();
+    }
   };
 
 

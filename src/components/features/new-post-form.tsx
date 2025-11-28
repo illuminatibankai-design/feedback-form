@@ -82,6 +82,8 @@ export function NewPostForm() {
       return;
     }
 
+    if (!firestore || !firebaseApp) return;
+
     setIsSubmitting(true);
     
     try {

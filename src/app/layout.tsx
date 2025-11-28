@@ -3,6 +3,8 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase";
 import { AuthModal } from "@/components/features/auth-modal";
+import { ThemeProvider } from "@/components/theme-provider";
+import { MainLayout } from "@/components/layout/main-layout";
 
 export const metadata: Metadata = {
   title: "Ideation Station",
@@ -15,13 +17,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
-        <FirebaseClientProvider>
-          {children}
-          <AuthModal />
-        </FirebaseClientProvider>
-        <Toaster />
+        <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+        >
+            <FirebaseClientProvider>
+                <MainLayout>
+                    {children}
+                </MainLayout>
+                <AuthModal />
+            </FirebaseClientProvider>
+            <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

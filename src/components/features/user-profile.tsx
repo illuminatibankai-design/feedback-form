@@ -19,21 +19,21 @@ export function UserProfile() {
     const router = useRouter();
     const firestore = useFirestore();
 
-    const userIdeasRef = useMemoFirebase(() => user ? collection(firestore, 'ideas') : null, [firestore, user]);
-    const userIdeasQuery = useMemoFirebase(() => userIdeasRef ? query(userIdeasRef, where("authorId", "==", user!.uid)) : null, [userIdeasRef, user]);
+    const userIdeasRef = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'ideas') : null, [firestore, user]);
+    const userIdeasQuery = useMemoFirebase(() => userIdeasRef && user ? query(userIdeasRef, where("authorId", "==", user!.uid)) : null, [userIdeasRef, user]);
     const { data: userPosts } = useCollection(userIdeasQuery);
 
-    const userPollsRef = useMemoFirebase(() => user ? collection(firestore, 'polls') : null, [firestore, user]);
-    const userPollsQuery = useMemoFirebase(() => userPollsRef ? query(userPollsRef, where("authorId", "==", user!.uid)) : null, [userPollsRef, user]);
+    const userPollsRef = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'polls') : null, [firestore, user]);
+    const userPollsQuery = useMemoFirebase(() => userPollsRef && user ? query(userPollsRef, where("authorId", "==", user!.uid)) : null, [userPollsRef, user]);
     const { data: userPolls } = useCollection(userPollsQuery);
 
-    const userFeedbackRef = useMemoFirebase(() => user ? collection(firestore, 'users', user.uid, 'feedback') : null, [firestore, user]);
+    const userFeedbackRef = useMemoFirebase(() => user && firestore ? collection(firestore, 'users', user.uid, 'feedback') : null, [firestore, user]);
     const { data: userFeedback } = useCollection(userFeedbackRef);
 
 
     useEffect(() => {
         if (!isUserLoading && !user) {
-            router.push('/login');
+            router.push('/?auth=true');
         }
     }, [user, isUserLoading, router]);
 
@@ -53,8 +53,10 @@ export function UserProfile() {
     }
 
     const handleSignOut = async () => {
-        await auth.signOut();
-        router.push('/login');
+        if (auth) {
+            await auth.signOut();
+            router.push('/');
+        }
     };
     
     return (
