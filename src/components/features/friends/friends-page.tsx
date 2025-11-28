@@ -11,11 +11,11 @@ export function FriendsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const friendRequestsRef = useMemoFirebase(() => user ? collection(firestore, 'users', user.uid, 'friendRequests') : null, [firestore, user]);
+  const friendRequestsRef = useMemoFirebase(() => user && firestore ? collection(firestore, 'users', user.uid, 'friendRequests') : null, [firestore, user]);
   const friendRequestsQuery = useMemoFirebase(() => friendRequestsRef ? query(friendRequestsRef, where("status", "==", "pending")) : null, [friendRequestsRef]);
   const { data: friendRequests, isLoading: isLoadingRequests } = useCollection(friendRequestsQuery);
 
-  const friendsRef = useMemoFirebase(() => user ? collection(firestore, 'users', user.uid, 'friends') : null, [firestore, user]);
+  const friendsRef = useMemoFirebase(() => user && firestore ? collection(firestore, 'users', user.uid, 'friends') : null, [firestore, user]);
   const { data: friends, isLoading: isLoadingFriends } = useCollection(friendsRef);
 
   return (

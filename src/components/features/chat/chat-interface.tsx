@@ -52,12 +52,12 @@ export function ChatInterface() {
   const [otherUserId, setOtherUserId] = useState<string | null>(null);
 
   const messagesRef = useMemoFirebase(
-    () => collection(firestore, 'chat_messages'),
+    () => firestore ? collection(firestore, 'chat_messages') : null,
     [firestore]
   );
   
   const messagesQuery = useMemoFirebase(
-    () => user && otherUserId ? query(messagesRef, 
+    () => user && otherUserId && messagesRef ? query(messagesRef, 
       where('senderId', 'in', [user.uid, otherUserId]),
       where('receiverId', 'in', [user.uid, otherUserId]),
       orderBy('timestamp', 'asc')) : null,
@@ -68,7 +68,7 @@ export function ChatInterface() {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() === "" || !user || !otherUserId) return;
+    if (newMessage.trim() === "" || !user || !otherUserId || !messagesRef) return;
 
     const messageData = {
       senderId: user.uid,
