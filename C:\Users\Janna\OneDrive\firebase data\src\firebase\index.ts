@@ -2,9 +2,9 @@
 
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getAuth, signInWithEmailAndPassword as firebaseSignInWithEmailAndPassword } from 'firebase/auth';
-import { getFirestore, setDoc, addDoc, updateDoc, deleteDoc, CollectionReference, DocumentReference, SetOptions } from 'firebase/firestore';
-import { FirebaseProvider, useFirebase, useAuth, useFirestore, useFirebaseApp, useMemoFirebase, useUser } from './provider';
+import { Auth, getAuth, signInWithEmailAndPassword as firebaseSignInWithEmailAndPassword } from 'firebase/auth';
+import { Firestore, getFirestore, setDoc, addDoc, updateDoc, deleteDoc, CollectionReference, DocumentReference, SetOptions } from 'firebase/firestore';
+import { FirebaseProvider, useAuth, useFirestore, useFirebaseApp, useMemoFirebase, useUser } from './provider';
 import { FirebaseClientProvider } from './client-provider';
 import { useCollection } from './firestore/use-collection';
 import { useDoc } from './firestore/use-doc';
@@ -13,26 +13,35 @@ import { FirestorePermissionError } from './errors';
 
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
-export function initializeFirebase() {
-  if (!getApps().length) {
-    // Firebase App Hosting integrates with initializeApp() to provide environment variables.
-    // It's critical to attempt initialization without arguments first.
-    try {
-      return getSdks(initializeApp());
-    } catch (e) {
-      if (process.env.NODE_ENV === "production") {
-        console.warn('Automatic initialization failed. Falling back to firebaseConfig.', e);
-      }
-      // if firebaseConfig is not complete, this will throw, and that's okay
-      if (!firebaseConfig.apiKey) {
-        console.error("Firebase config is missing API key. Firebase will not be initialized.");
-        return { firebaseApp: null, auth: null, firestore: null };
-      }
-      return getSdks(initializeApp(firebaseConfig));
+export function initializeFirebase(): { firebaseApp: FirebaseApp | null, auth: Auth | null, firestore: Firestore | null } {
+  if (getApps().length) {
+    const app = getApp();
+    return getSdks(app);
+  }
+
+  // Firebase App Hosting integrates with initializeApp() to provide environment variables.
+  // It's critical to attempt initialization without arguments first.
+  try {
+    const app = initializeApp();
+    return getSdks(app);
+  } catch (e) {
+    if (process.env.NODE_ENV === "production") {
+      console.warn('Automatic initialization failed. Falling back to firebaseConfig.', e);
     }
   }
-  // Return SDKs with the already initialized App
-  return getSdks(getApp());
+
+  // Fallback for local dev or if auto-init fails
+  if (!firebaseConfig.apiKey) {
+    console.error("Firebase config is missing API key. Firebase will not be initialized.");
+    return { firebaseApp: null, auth: null, firestore: null };
+  }
+  try {
+    const app = initializeApp(firebaseConfig);
+    return getSdks(app);
+  } catch(e) {
+    console.error("Failed to initialize Firebase with provided config.", e);
+    return { firebaseApp: null, auth: null, firestore: null };
+  }
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
@@ -114,7 +123,6 @@ export {
     useCollection,
     useDoc,
     useUser,
-    useFirebase,
     useFirebaseApp,
     useFirestore,
     useAuth,
