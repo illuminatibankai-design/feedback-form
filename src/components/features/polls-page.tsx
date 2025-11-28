@@ -3,14 +3,12 @@ import { PollCard } from './poll-card';
 import { Button } from '@/components/ui/button';
 import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { collection, query, orderBy, doc } from 'firebase/firestore';
-import { useDoc } from '@/firebase/firestore/use-doc';
-import { useUser } from '@/firebase';
 
 function PollWrapper({ poll }: { poll: any }) {
   const firestore = useFirestore();
-  const userRef = useMemoFirebase(() => poll.authorId ? doc(firestore, 'users', poll.authorId) : null, [firestore, poll.authorId]);
+  const userRef = useMemoFirebase(() => (firestore && poll.authorId) ? doc(firestore, 'users', poll.authorId) : null, [firestore, poll.authorId]);
   const { data: author } = useDoc(userRef);
 
   const pollWithAuthor = {
@@ -25,8 +23,8 @@ function PollWrapper({ poll }: { poll: any }) {
 export function PollsPage() {
   const { user } = useUser();
   const firestore = useFirestore();
-  const pollsRef = useMemoFirebase(() => collection(firestore, 'polls'), [firestore]);
-  const pollsQuery = useMemoFirebase(() => query(pollsRef, orderBy('createdAt', 'desc')), [pollsRef]);
+  const pollsRef = useMemoFirebase(() => firestore ? collection(firestore, 'polls') : null, [firestore]);
+  const pollsQuery = useMemoFirebase(() => pollsRef ? query(pollsRef, orderBy('createdAt', 'desc')) : null, [pollsRef]);
   const { data: polls, isLoading } = useCollection(pollsQuery);
 
   return (

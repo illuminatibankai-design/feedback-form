@@ -11,7 +11,7 @@ function EventCard({ event }: { event: any }) {
     const [formattedDate, setFormattedDate] = useState("...");
 
     useEffect(() => {
-        if (event.startTime) {
+        if (event.startTime?.seconds) {
             setFormattedDate(new Date(event.startTime.seconds * 1000).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }));
         }
     }, [event.startTime]);
@@ -37,8 +37,8 @@ function EventCard({ event }: { event: any }) {
 
 export function EventsPage() {
     const firestore = useFirestore();
-    const eventsRef = useMemoFirebase(() => collection(firestore, 'events'), [firestore]);
-    const eventsQuery = useMemoFirebase(() => query(eventsRef, orderBy('startTime', 'desc')), [eventsRef]);
+    const eventsRef = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
+    const eventsQuery = useMemoFirebase(() => eventsRef ? query(eventsRef, orderBy('startTime', 'desc')) : null, [eventsRef]);
     const { data: events, isLoading } = useCollection(eventsQuery);
 
     return (

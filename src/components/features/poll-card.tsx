@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { doc, updateDoc } from "firebase/firestore";
+import { doc } from "firebase/firestore";
 import { useFirestore, useUser, updateDocumentNonBlocking } from "@/firebase";
 
 export function PollCard({ poll }: { poll: any }) {
@@ -21,7 +21,7 @@ export function PollCard({ poll }: { poll: any }) {
   const percentageB = totalVotes > 0 ? 100 - percentageA : 0;
 
   const handleVote = (option: "a" | "b") => {
-    if (voted || !user) return;
+    if (voted || !user || !firestore) return;
     setVoted(option);
     const newVotes = { ...votes, [option]: votes[option] + 1 };
     setVotes(newVotes);

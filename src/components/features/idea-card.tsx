@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -27,14 +26,14 @@ export function IdeaCard({ idea }: { idea: any }) {
   }, [idea.createdAt]);
 
   const handleDelete = () => {
-    if (user && user.uid === idea.authorId) {
+    if (user && user.uid === idea.authorId && firestore) {
       const ideaRef = doc(firestore, "ideas", idea.id);
       deleteDocumentNonBlocking(ideaRef);
     }
   };
 
   const handleLike = () => {
-    if (!user) return;
+    if (!user || !firestore) return;
     const ideaRef = doc(firestore, "ideas", idea.id);
     updateDocumentNonBlocking(ideaRef, {
       likes: increment(1)

@@ -101,18 +101,6 @@ export const FirebaseProvider: React.FC<FirebaseProviderProps> = ({
   );
 };
 
-// Custom hook that throws an error if a service is not available
-const useRequiredService = <T>(service: T | null, serviceName: string): T => {
-    const context = useContext(FirebaseContext);
-    if (context === undefined) {
-        throw new Error(`use${serviceName} must be used within a FirebaseProvider.`);
-    }
-    if (!context.areServicesAvailable || !service) {
-        throw new Error(`Firebase ${serviceName} service not available. Check FirebaseProvider setup and environment variables.`);
-    }
-    return service;
-};
-
 /** Hook to access Firebase Auth instance. */
 export const useAuth = (): Auth | null => {
   const { auth } = useContext(FirebaseContext) ?? {};

@@ -15,7 +15,7 @@ function ChatMessage({ msg, currentUserId }: { msg: any, currentUserId: string |
   const [formattedTime, setFormattedTime] = useState("...");
 
   useEffect(() => {
-    if (msg.timestamp) {
+    if (msg.timestamp?.seconds) {
       setFormattedTime(new Date(msg.timestamp.seconds * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     } else {
       setFormattedTime("Sending...");

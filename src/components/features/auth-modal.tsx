@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useUser, useAuth, useFirestore, setDocumentNonBlocking, signInWithEmailAndPassword } from "@/firebase";
+import { useUser, useAuth, useFirestore, signInWithEmailAndPassword } from "@/firebase";
 import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { useSearchParams, useRouter } from "next/navigation";

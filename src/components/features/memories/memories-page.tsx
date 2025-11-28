@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 function MemoryCard({ memory }: { memory: any }) {
     const [timeAgo, setTimeAgo] = useState("...");
     useEffect(() => {
-        if(memory.createdAt) {
+        if(memory.createdAt?.toDate) {
             setTimeAgo(formatDistanceToNow(memory.createdAt.toDate(), { addSuffix: true }));
         }
     }, [memory.createdAt]);
@@ -37,13 +37,12 @@ export function MemoriesPage() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  // Get posts from exactly one year ago
   const oneYearAgo = new Date();
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
   const start = Timestamp.fromDate(new Date(oneYearAgo.setHours(0, 0, 0, 0)));
   const end = Timestamp.fromDate(new Date(oneYearAgo.setHours(23, 59, 59, 999)));
 
-  const memoriesRef = useMemoFirebase(() => user ? collection(firestore, 'ideas') : null, [firestore, user]);
+  const memoriesRef = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'ideas') : null, [firestore, user]);
   const memoriesQuery = useMemoFirebase(
     () => memoriesRef && user ? query(memoriesRef, where("authorId", "==", user.uid), where("createdAt", ">=", start), where("createdAt", "<=", end), orderBy("createdAt", "desc")) : null, 
     [memoriesRef, user, start, end]

@@ -14,17 +14,17 @@ function Comment({ comment, ideaId }: { comment: any, ideaId: string }) {
     const firestore = useFirestore();
     const [timeAgo, setTimeAgo] = useState("...");
 
-    const userRef = useMemoFirebase(() => comment.authorId ? doc(firestore, 'users', comment.authorId) : null, [firestore, comment.authorId]);
+    const userRef = useMemoFirebase(() => (firestore && comment.authorId) ? doc(firestore, 'users', comment.authorId) : null, [firestore, comment.authorId]);
     const { data: author } = useDoc(userRef);
 
     useEffect(() => {
-        if (comment.createdAt) {
+        if (comment.createdAt?.toDate) {
             setTimeAgo(formatDistanceToNow(comment.createdAt.toDate(), { addSuffix: true }));
         }
     }, [comment.createdAt]);
 
     const handleDelete = () => {
-        if (user && user.uid === comment.authorId) {
+        if (user && user.uid === comment.authorId && firestore) {
             const commentRef = doc(firestore, "ideas", ideaId, "comments", comment.id);
             deleteDocumentNonBlocking(commentRef);
 
@@ -63,13 +63,13 @@ export function IdeaComments({ ideaId }: { ideaId: string }) {
     const firestore = useFirestore();
     const [newComment, setNewComment] = useState("");
 
-    const commentsRef = useMemoFirebase(() => collection(firestore, 'ideas', ideaId, 'comments'), [firestore, ideaId]);
-    const commentsQuery = useMemoFirebase(() => query(commentsRef, orderBy('createdAt', 'asc')), [commentsRef]);
+    const commentsRef = useMemoFirebase(() => firestore ? collection(firestore, 'ideas', ideaId, 'comments') : null, [firestore, ideaId]);
+    const commentsQuery = useMemoFirebase(() => commentsRef ? query(commentsRef, orderBy('createdAt', 'asc')) : null, [commentsRef]);
     const { data: comments, isLoading } = useCollection(commentsQuery);
     
     const handleCommentSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !newComment.trim()) return;
+        if (!user || !newComment.trim() || !firestore || !commentsRef) return;
 
         const commentData = {
             authorId: user.uid,
