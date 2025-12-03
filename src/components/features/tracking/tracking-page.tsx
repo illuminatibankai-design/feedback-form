@@ -1,7 +1,7 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid } from 'recharts';
 
 const feedbackStatusData = [
   { status: 'Sent', count: 12 },
@@ -19,7 +19,8 @@ const categoryData = [
   { name: 'Other', value: 4 },
 ];
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8'];
+const COLORS = ['#022f40', '#385d70', '#57889c', '#79b3c9', '#a2d6e8'];
+
 
 export function TrackingPage() {
   return (
@@ -36,7 +37,14 @@ export function TrackingPage() {
         </CardHeader>
         <CardContent className="h-80">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={feedbackStatusData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+            <AreaChart data={feedbackStatusData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                <defs>
+                    <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.8}/>
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                    </linearGradient>
+                </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border) / 0.5)" />
               <XAxis dataKey="status" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false}/>
               <YAxis stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} />
               <Tooltip
@@ -45,8 +53,8 @@ export function TrackingPage() {
                   borderColor: "hsl(var(--border))",
                 }}
               />
-              <Bar dataKey="count" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-            </BarChart>
+              <Area type="monotone" dataKey="count" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorUv)" />
+            </AreaChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
@@ -70,6 +78,7 @@ export function TrackingPage() {
                     dataKey="value"
                     label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
                     fontSize={14}
+                    stroke="hsl(var(--background))"
                   >
                     {categoryData.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
