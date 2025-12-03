@@ -1,54 +1,55 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useCollection, useFirestore, useUser, useMemoFirebase, addDocumentNonBlocking, useDoc, deleteDocumentNonBlocking } from "@/firebase";
-import { collection, query, orderBy, serverTimestamp, doc, updateDoc, increment } from "firebase/firestore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Send, Trash2 } from "lucide-react";
 import { formatDistanceToNow } from 'date-fns';
 
-function Comment({ comment, ideaId }: { comment: any, ideaId: string }) {
-    const { user } = useUser();
-    const firestore = useFirestore();
-    const [timeAgo, setTimeAgo] = useState("...");
+const mockCommentsData: { [key: string]: any[] } = {
+    '1': [
+        { id: 'c1', authorId: 'user2', text: 'This is an amazing idea!', createdAt: new Date(Date.now() - 1000 * 60 * 3), author: { username: 'FoodieCoder', profileImageUrl: 'https://picsum.photos/seed/user2/100/100' } },
+        { id: 'c2', authorId: 'user3', text: 'I would totally buy this.', createdAt: new Date(Date.now() - 1000 * 60 * 1), author: { username: 'DesignDiva', profileImageUrl: 'https://picsum.photos/seed/user3/100/100' } },
+    ],
+    '2': [
+         { id: 'c3', authorId: 'user1', text: 'Great for meal prep!', createdAt: new Date(Date.now() - 1000 * 60 * 60), author: { username: 'TechInnovator', profileImageUrl: 'https://picsum.photos/seed/user1/100/100' } },
+    ]
+};
 
-    const userRef = useMemoFirebase(() => (firestore && comment.authorId) ? doc(firestore, 'users', comment.authorId) : null, [firestore, comment.authorId]);
-    const { data: author } = useDoc(userRef);
+function Comment({ comment, ideaId }: { comment: any, ideaId: string }) {
+    const [timeAgo, setTimeAgo] = useState("...");
+    // Mock user
+    const currentUser = { uid: 'user1' };
 
     useEffect(() => {
-        if (comment.createdAt?.toDate) {
-            setTimeAgo(formatDistanceToNow(comment.createdAt.toDate(), { addSuffix: true }));
+        if (comment.createdAt) {
+            setTimeAgo(formatDistanceToNow(comment.createdAt, { addSuffix: true }));
         }
     }, [comment.createdAt]);
 
     const handleDelete = () => {
-        if (user && user.uid === comment.authorId && firestore) {
-            const commentRef = doc(firestore, "ideas", ideaId, "comments", comment.id);
-            deleteDocumentNonBlocking(commentRef);
-
-            const ideaRef = doc(firestore, "ideas", ideaId);
-            updateDoc(ideaRef, { comments: increment(-1) });
+        if (currentUser && currentUser.uid === comment.authorId) {
+            alert(`Deleting comment (mock): ${comment.id}`);
         }
     }
 
     return (
         <div className="flex gap-3 py-3 group">
             <Avatar className="h-8 w-8">
-                {author?.profileImageUrl && <AvatarImage src={author.profileImageUrl} alt={author.username} />}
-                <AvatarFallback>{author?.username?.charAt(0) || 'U'}</AvatarFallback>
+                {comment.author?.profileImageUrl && <AvatarImage src={comment.author.profileImageUrl} alt={comment.author.username} />}
+                <AvatarFallback>{comment.author?.username?.charAt(0) || 'U'}</AvatarFallback>
             </Avatar>
             <div className="flex-1">
                 <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm">{author?.username || "Anonymous"}</span>
+                    <span className="font-semibold text-sm">{comment.author?.username || "Anonymous"}</span>
                     <span className="text-xs text-muted-foreground">
                         {timeAgo}
                     </span>
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">{comment.text}</p>
             </div>
-            {user && user.uid === comment.authorId && (
+            {currentUser && currentUser.uid === comment.authorId && (
                 <Button variant="ghost" size="icon" className="ml-auto h-8 w-8 opacity-0 group-hover:opacity-100" onClick={handleDelete}>
                     <Trash2 className="w-4 h-4" />
                 </Button>
@@ -59,29 +60,38 @@ function Comment({ comment, ideaId }: { comment: any, ideaId: string }) {
 
 
 export function IdeaComments({ ideaId }: { ideaId: string }) {
-    const { user } = useUser();
-    const firestore = useFirestore();
     const [newComment, setNewComment] = useState("");
+    const [comments, setComments] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
 
-    const commentsRef = useMemoFirebase(() => firestore ? collection(firestore, 'ideas', ideaId, 'comments') : null, [firestore, ideaId]);
-    const commentsQuery = useMemoFirebase(() => commentsRef ? query(commentsRef, orderBy('createdAt', 'asc')) : null, [commentsRef]);
-    const { data: comments, isLoading } = useCollection(commentsQuery);
+    // Mock user
+    const currentUser = { uid: 'user1', username: 'TechInnovator', profileImageUrl: 'https://picsum.photos/seed/user1/100/100' };
+
+    useEffect(() => {
+        setIsLoading(true);
+        // Simulate fetching comments
+        setTimeout(() => {
+            setComments(mockCommentsData[ideaId] || []);
+            setIsLoading(false);
+        }, 500);
+    }, [ideaId]);
     
     const handleCommentSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user || !newComment.trim() || !firestore || !commentsRef) return;
+        if (!currentUser || !newComment.trim()) return;
 
         const commentData = {
-            authorId: user.uid,
+            id: `c${Date.now()}`,
+            authorId: currentUser.uid,
             text: newComment,
-            createdAt: serverTimestamp(),
+            createdAt: new Date(),
+            author: {
+                username: currentUser.username,
+                profileImageUrl: currentUser.profileImageUrl,
+            }
         };
 
-        await addDocumentNonBlocking(commentsRef, commentData);
-
-        const ideaRef = doc(firestore, "ideas", ideaId);
-        updateDoc(ideaRef, { comments: increment(1) });
-        
+        setComments(prev => [...prev, commentData]);
         setNewComment("");
     };
 
@@ -95,7 +105,7 @@ export function IdeaComments({ ideaId }: { ideaId: string }) {
                     <p className="text-sm text-muted-foreground py-4 text-center">Be the first to comment.</p>
                 )}
             </div>
-            {user && (
+            {currentUser && (
                 <form onSubmit={handleCommentSubmit} className="flex gap-2 mt-4">
                     <Input 
                         value={newComment}

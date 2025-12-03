@@ -10,9 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { FileImage, Video, Smile, X } from "lucide-react";
 import { useState, ChangeEvent, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useFirestore, useFirebaseApp, addDocumentNonBlocking } from "@/firebase";
-import { collection, serverTimestamp } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -24,9 +21,6 @@ const formSchema = z.object({
 export function NewPostForm() {
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const firebaseApp = useFirebaseApp();
   const router = useRouter();
 
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
@@ -68,10 +62,6 @@ export function NewPostForm() {
   }
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      router.push('/?auth=true');
-      return;
-    }
     if (!values.description && files.length === 0) {
       toast({
         variant: "destructive",
@@ -81,52 +71,18 @@ export function NewPostForm() {
       return;
     }
 
-    if (!firestore || !firebaseApp) return;
-
     setIsSubmitting(true);
     
-    try {
-      const storage = getStorage(firebaseApp);
-      const mediaUrls: string[] = [];
+    // Mock submission
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    toast({
+      title: "Success!",
+      description: "Your idea has been posted.",
+    });
 
-      for (const file of files) {
-        const filePath = `ideas/${user.uid}/${Date.now()}_${file.name}`;
-        const storageRef = ref(storage, filePath);
-        const snapshot = await uploadBytes(storageRef, file);
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        mediaUrls.push(downloadURL);
-      }
-      
-      const ideasCollection = collection(firestore, "ideas");
-      
-      const ideaData = {
-        title: values.description.substring(0, 30),
-        description: values.description,
-        authorId: user.uid,
-        createdAt: serverTimestamp(),
-        mediaUrls: mediaUrls,
-        likes: 0,
-        comments: 0,
-      };
-
-      addDocumentNonBlocking(ideasCollection, ideaData);
-
-      toast({
-        title: "Success!",
-        description: "Your idea has been posted.",
-      });
-
-    } catch (error: any) {
-      console.error("Submission error:", error);
-      toast({
-        variant: "destructive",
-        title: "Submission Failed",
-        description: error.message || "Could not submit your idea. Please try again.",
-      });
-    } finally {
-      setIsSubmitting(false);
-      resetFormState();
-    }
+    setIsSubmitting(false);
+    resetFormState();
   }
 
   return (
@@ -136,8 +92,7 @@ export function NewPostForm() {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                     <div className="flex gap-3">
                         <Avatar>
-                            <AvatarImage src={user?.photoURL ?? undefined} />
-                            <AvatarFallback>{user?.displayName?.charAt(0) || 'U'}</AvatarFallback>
+                            <AvatarFallback>U</AvatarFallback>
                         </Avatar>
                         <FormField
                             control={form.control}
@@ -146,7 +101,7 @@ export function NewPostForm() {
                                 <FormItem className="flex-1">
                                     <FormControl>
                                         <Textarea 
-                                            placeholder={`What's on your mind, ${user?.displayName?.split(' ')[0] || 'friend'}?`}
+                                            placeholder={`What's on your mind?`}
                                             {...field}
                                             rows={2} 
                                             className="bg-muted border-none focus-visible:ring-0 text-base resize-none"

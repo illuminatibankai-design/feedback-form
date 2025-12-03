@@ -4,19 +4,33 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { UserPlus, UserX } from "lucide-react";
-import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection, query, where } from "firebase/firestore";
+import { useState, useEffect } from "react";
+
+const mockRequests = [
+    { id: 'req1', from: 'JohnDoe', avatar: 'https://picsum.photos/seed/john/100/100' },
+];
+
+const mockFriends = [
+    { id: 'friend1', userId: 'JaneDoe', avatar: 'https://picsum.photos/seed/jane/100/100' },
+    { id: 'friend2', userId: 'PeterJones', avatar: 'https://picsum.photos/seed/peter/100/100' },
+];
 
 export function FriendsPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
+  const [friendRequests, setFriendRequests] = useState<any[]>([]);
+  const [friends, setFriends] = useState<any[]>([]);
+  const [isLoadingRequests, setIsLoadingRequests] = useState(true);
+  const [isLoadingFriends, setIsLoadingFriends] = useState(true);
 
-  const friendRequestsRef = useMemoFirebase(() => user && firestore ? collection(firestore, 'users', user.uid, 'friendRequests') : null, [firestore, user]);
-  const friendRequestsQuery = useMemoFirebase(() => friendRequestsRef ? query(friendRequestsRef, where("status", "==", "pending")) : null, [friendRequestsRef]);
-  const { data: friendRequests, isLoading: isLoadingRequests } = useCollection(friendRequestsQuery);
-
-  const friendsRef = useMemoFirebase(() => user && firestore ? collection(firestore, 'users', user.uid, 'friends') : null, [firestore, user]);
-  const { data: friends, isLoading: isLoadingFriends } = useCollection(friendsRef);
+  useEffect(() => {
+    setTimeout(() => {
+        setFriendRequests(mockRequests);
+        setIsLoadingRequests(false);
+    }, 800);
+    setTimeout(() => {
+        setFriends(mockFriends);
+        setIsLoadingFriends(false);
+    }, 1200);
+  }, []);
 
   return (
     <div className="space-y-8">
@@ -36,7 +50,7 @@ export function FriendsPage() {
             <div key={request.id} className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <Avatar>
-                  {/* In a real app, you would fetch the 'from' user's profile */}
+                  <AvatarImage src={request.avatar} />
                   <AvatarFallback>{request.from.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div>
@@ -64,8 +78,8 @@ export function FriendsPage() {
              <p className="text-sm text-muted-foreground">Loading friends...</p>
           ) : friends && friends.length > 0 ? friends.map(friend => (
             <div key={friend.id} className="flex flex-col items-center text-center p-4 border rounded-lg">
-               {/* In a real app, you would fetch the friend's user profile for avatar/name */}
               <Avatar className="w-20 h-20 mb-4">
+                <AvatarImage src={friend.avatar} />
                 <AvatarFallback>{friend.userId.charAt(0)}</AvatarFallback>
               </Avatar>
               <p className="font-semibold">{friend.userId}</p>

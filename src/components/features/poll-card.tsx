@@ -6,13 +6,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { doc } from "firebase/firestore";
-import { useFirestore, useUser, updateDocumentNonBlocking } from "@/firebase";
 
 export function PollCard({ poll }: { poll: any }) {
-  const { user } = useUser();
-  const firestore = useFirestore();
-
   const [voted, setVoted] = useState<"a" | "b" | null>(null);
   const [votes, setVotes] = useState({ a: poll.votesA, b: poll.votesB });
 
@@ -21,17 +16,11 @@ export function PollCard({ poll }: { poll: any }) {
   const percentageB = totalVotes > 0 ? 100 - percentageA : 0;
 
   const handleVote = (option: "a" | "b") => {
-    if (voted || !user || !firestore) return;
+    if (voted) return;
     setVoted(option);
     const newVotes = { ...votes, [option]: votes[option] + 1 };
     setVotes(newVotes);
-
-    const pollRef = doc(firestore, "polls", poll.id);
-    if (option === 'a') {
-      updateDocumentNonBlocking(pollRef, { votesA: newVotes.a });
-    } else {
-      updateDocumentNonBlocking(pollRef, { votesB: newVotes.b });
-    }
+    // In a real app, you would send this vote to the backend
   };
 
   return (
@@ -56,7 +45,7 @@ export function PollCard({ poll }: { poll: any }) {
             className={cn(
               "relative rounded-lg overflow-hidden border-2 transition-all cursor-pointer group",
               voted === "a" ? "border-primary shadow-lg" : "border-transparent hover:border-primary/50",
-              (voted || !user) && voted !== "a" && "opacity-60 cursor-not-allowed"
+              voted && voted !== "a" && "opacity-60 cursor-not-allowed"
             )}
           >
             {poll.imageAUrl && (
@@ -68,7 +57,7 @@ export function PollCard({ poll }: { poll: any }) {
                 className="w-full h-auto object-cover"
               />
             )}
-            {(voted || !user) && (
+            {voted && (
               <div className="absolute inset-x-0 bottom-0 bg-black/60 p-2 text-white backdrop-blur-sm">
                 <div className="flex justify-between items-center text-sm mb-1">
                   <span>Option A</span>
@@ -78,7 +67,7 @@ export function PollCard({ poll }: { poll: any }) {
               </div>
             )}
              <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                {!voted && user && <span className="text-white font-bold text-lg bg-black/40 px-4 py-2 rounded-md">Vote A</span>}
+                {!voted && <span className="text-white font-bold text-lg bg-black/40 px-4 py-2 rounded-md">Vote A</span>}
             </div>
           </div>
 
@@ -88,7 +77,7 @@ export function PollCard({ poll }: { poll: any }) {
             className={cn(
               "relative rounded-lg overflow-hidden border-2 transition-all cursor-pointer group",
               voted === "b" ? "border-primary shadow-lg" : "border-transparent hover:border-primary/50",
-              (voted || !user) && voted !== "b" && "opacity-60 cursor-not-allowed"
+              voted && voted !== "b" && "opacity-60 cursor-not-allowed"
             )}
           >
             {poll.imageBUrl && (
@@ -100,7 +89,7 @@ export function PollCard({ poll }: { poll: any }) {
                 className="w-full h-auto object-cover"
               />
             )}
-            {(voted || !user) && (
+            {voted && (
               <div className="absolute inset-x-0 bottom-0 bg-black/60 p-2 text-white backdrop-blur-sm">
                 <div className="flex justify-between items-center text-sm mb-1">
                   <span>Option B</span>
@@ -110,11 +99,11 @@ export function PollCard({ poll }: { poll: any }) {
               </div>
             )}
              <div className="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                {!voted && user && <span className="text-white font-bold text-lg bg-black/40 px-4 py-2 rounded-md">Vote B</span>}
+                {!voted && <span className="text-white font-bold text-lg bg-black/40 px-4 py-2 rounded-md">Vote B</span>}
             </div>
           </div>
         </div>
-        {(voted || !user) && (
+        {voted && (
             <p className="text-center text-sm text-muted-foreground mt-4">{totalVotes} total votes</p>
         )}
       </CardContent>

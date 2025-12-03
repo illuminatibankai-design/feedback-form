@@ -19,13 +19,12 @@ import {
   Settings,
   BarChart2
 } from "lucide-react";
-import { useUser } from "@/firebase";
 
 const mainNav = [
   { href: "/", label: "Home", icon: Home },
-  { href: "/profile", label: "Profile", icon: User, protected: true },
-  { href: "/chat", label: "Messages", icon: MessageSquare, protected: true },
-  { href: "/friends", label: "Friends", icon: Users, protected: true },
+  { href: "/profile", label: "Profile", icon: User },
+  { href: "/chat", label: "Messages", icon: MessageSquare },
+  { href: "/friends", label: "Friends", icon: Users },
   { href: "/polls", label: "Polls", icon: BarChart2 },
   { href: "/feedback", label: "Feedback", icon: Heart },
 
@@ -38,13 +37,12 @@ const libraryNav = [
 
 export function SidebarNav() {
   const pathname = usePathname();
-  const { user } = useUser();
 
   const renderNav = (items: typeof mainNav, title?: string) => (
     <div className="py-2">
         {title && <h3 className="px-4 mb-2 text-sm font-semibold text-muted-foreground">{title}</h3>}
         <SidebarMenu>
-            {items.filter(item => !item.protected || user).map((item) => (
+            {items.map((item) => (
             <SidebarMenuItem key={item.label}>
                 <SidebarMenuButton
                 asChild
@@ -70,7 +68,7 @@ export function SidebarNav() {
         <div className="px-4 py-2">
             <div className="border-t"></div>
         </div>
-        {user && renderNav(libraryNav, 'Library')}
+        {renderNav(libraryNav, 'Library')}
 
       </SidebarContent>
       <SidebarContent className="p-2 mt-auto">

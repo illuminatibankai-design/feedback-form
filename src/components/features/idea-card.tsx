@@ -5,39 +5,36 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { ThumbsUp, MessageCircle, Share2, Trash2, MoreHorizontal } from "lucide-react";
-import { useFirestore, useUser, deleteDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase";
-import { doc, updateDoc, increment } from "firebase/firestore";
 import { useState, useEffect } from "react";
 import { IdeaComments } from "./idea-comments";
 import { formatDistanceToNow } from 'date-fns';
 
 export function IdeaCard({ idea }: { idea: any }) {
-  const { user } = useUser();
-  const firestore = useFirestore();
   const [showComments, setShowComments] = useState(false);
   const [timeAgo, setTimeAgo] = useState("...");
+  const [likes, setLikes] = useState(idea.likes || 0);
+
+  // Mock user ID
+  const currentUserId = 'user1';
 
   useEffect(() => {
-    if (idea.createdAt?.toDate) {
-      setTimeAgo(formatDistanceToNow(idea.createdAt.toDate(), { addSuffix: true }));
+    if (idea.createdAt) {
+      setTimeAgo(formatDistanceToNow(idea.createdAt, { addSuffix: true }));
     } else {
         setTimeAgo("Just now");
     }
   }, [idea.createdAt]);
 
   const handleDelete = () => {
-    if (user && user.uid === idea.authorId && firestore) {
-      const ideaRef = doc(firestore, "ideas", idea.id);
-      deleteDocumentNonBlocking(ideaRef);
+    if (currentUserId === idea.authorId) {
+      console.log("Deleting idea", idea.id);
+      // In a real app, you'd call a function to delete this from the backend
+      alert("Idea deleted (mock)");
     }
   };
 
   const handleLike = () => {
-    if (!user || !firestore) return;
-    const ideaRef = doc(firestore, "ideas", idea.id);
-    updateDocumentNonBlocking(ideaRef, {
-      likes: increment(1)
-    });
+    setLikes(likes + 1);
   }
 
   const hasMultipleMedia = idea.mediaUrls && idea.mediaUrls.length > 1;
@@ -66,7 +63,7 @@ export function IdeaCard({ idea }: { idea: any }) {
           </p>
         </div>
         <div className="ml-auto flex items-center gap-1">
-            {user && user.uid === idea.authorId && (
+            {currentUserId === idea.authorId && (
               <Button variant="ghost" size="icon" className="w-8 h-8" onClick={handleDelete}>
                 <Trash2 className="w-4 h-4" />
               </Button>
@@ -99,9 +96,9 @@ export function IdeaCard({ idea }: { idea: any }) {
       </CardContent>
       <div className="border-t mx-4 my-2"></div>
       <div className="flex justify-between p-2 px-4 pb-3">
-        <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground hover:text-primary" onClick={handleLike} disabled={!user}>
+        <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground hover:text-primary" onClick={handleLike}>
           <ThumbsUp className="w-5 h-5" />
-          <span>{idea.likes || 0} Likes</span>
+          <span>{likes} Likes</span>
         </Button>
         <Button variant="ghost" size="sm" className="flex items-center gap-2 text-muted-foreground hover:text-primary" onClick={() => setShowComments(!showComments)}>
           <MessageCircle className="w-5 h-5" />

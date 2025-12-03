@@ -6,38 +6,72 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Lightbulb, BarChart2, Heart, Edit, LogOut, Camera } from "lucide-react";
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
-import { collection, query, where } from "firebase/firestore";
+import { useEffect, useState } from "react";
 import { IdeaCard } from "./idea-card";
 import { PollCard } from "./poll-card";
 
+// Mock Data
+const mockUser = {
+    displayName: "Innovator Ivy",
+    email: "ivy.innovator@example.com",
+    photoURL: "https://picsum.photos/seed/ivy/150/150",
+    coverPhotoURL: "https://picsum.photos/seed/cover/1200/400"
+};
+
+const mockPosts = [
+    {
+        id: '1',
+        authorId: 'user1',
+        description: 'A backpack that charges your devices with solar power. Perfect for hikers and students!',
+        mediaUrls: ['https://picsum.photos/seed/idea1/600/400'],
+        createdAt: new Date(Date.now() - 1000 * 60 * 5),
+        likes: 15,
+        comments: 3,
+        author: {
+            username: 'Innovator Ivy',
+            profileImageUrl: 'https://picsum.photos/seed/ivy/100/100'
+        }
+    },
+];
+
+const mockPolls = [
+    {
+        id: 'poll1',
+        authorId: 'user1',
+        title: "Which logo design is better?",
+        imageAUrl: "https://picsum.photos/seed/pollA/400/300",
+        imageBUrl: "https://picsum.photos/seed/pollB/400/300",
+        votesA: 120,
+        votesB: 85,
+        author: {
+            username: 'Innovator Ivy',
+            profileImageUrl: 'https://picsum.photos/seed/ivy/100/100'
+        }
+    }
+];
+
+const mockFeedback = [
+    { id: 'fb1', companyName: 'Apple', message: 'The new dynamic island is a game changer!' },
+    { id: 'fb2', companyName: 'Nike', message: 'More sustainable materials in sneakers please.' }
+];
+
+
 export function UserProfile() {
-    const { user, isUserLoading } = useUser();
-    const auth = useAuth();
     const router = useRouter();
-    const firestore = useFirestore();
-
-    const userIdeasRef = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'ideas') : null, [firestore, user]);
-    const userIdeasQuery = useMemoFirebase(() => userIdeasRef && user ? query(userIdeasRef, where("authorId", "==", user!.uid)) : null, [userIdeasRef, user]);
-    const { data: userPosts } = useCollection(userIdeasQuery);
-
-    const userPollsRef = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'polls') : null, [firestore, user]);
-    const userPollsQuery = useMemoFirebase(() => userPollsRef && user ? query(userPollsRef, where("authorId", "==", user!.uid)) : null, [userPollsRef, user]);
-    const { data: userPolls } = useCollection(userPollsQuery);
-
-    const userFeedbackRef = useMemoFirebase(() => user && firestore ? collection(firestore, 'users', user.uid, 'feedback') : null, [firestore, user]);
-    const { data: userFeedback } = useCollection(userFeedbackRef);
-
+    const [user, setUser] = useState<typeof mockUser | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        if (!isUserLoading && !user) {
-            router.push('/?auth=true');
-        }
-    }, [user, isUserLoading, router]);
+        // Simulate fetching user data
+        setTimeout(() => {
+            setUser(mockUser);
+            setIsLoading(false);
+        }, 1000);
+    }, []);
 
-    if (isUserLoading || !user) {
+
+    if (isLoading || !user) {
         return <div className="max-w-4xl mx-auto animate-pulse">
             <Card className="shadow-none border-0 rounded-none md:rounded-lg">
                 <div className="h-48 md:h-64 bg-muted rounded-t-lg relative"></div>
@@ -52,11 +86,10 @@ export function UserProfile() {
         </div>
     }
 
-    const handleSignOut = async () => {
-        if (auth) {
-            await auth.signOut();
-            router.push('/');
-        }
+    const handleSignOut = () => {
+        // Mock sign out
+        setUser(null);
+        router.push('/');
     };
     
     return (
@@ -64,7 +97,7 @@ export function UserProfile() {
             <Card className="overflow-hidden shadow-none border-0 md:border md:rounded-lg">
                 <CardHeader className="p-0">
                     <div className="relative h-48 md:h-64 bg-muted">
-                        <Image src="https://picsum.photos/seed/cover/1200/400" alt="Cover photo" fill className="object-cover" data-ai-hint="sky clouds" />
+                        <Image src={user.coverPhotoURL} alt="Cover photo" fill className="object-cover" data-ai-hint="sky clouds" />
                          <Button variant="secondary" size="sm" className="absolute bottom-4 right-4">
                             <Camera className="w-4 h-4 mr-2" />
                             Edit cover photo
@@ -111,31 +144,31 @@ export function UserProfile() {
 
                     <TabsContent value="posts" className="mt-0 p-4">
                         <div className="grid gap-6 md:grid-cols-2">
-                            {userPosts?.map(post => (
-                            <IdeaCard key={post.id} idea={{ ...post, author: { displayName: user.displayName, profileImageUrl: user.photoURL } }} />
+                            {mockPosts?.map(post => (
+                                <IdeaCard key={post.id} idea={post} />
                             ))}
-                             {userPosts?.length === 0 && <p className="text-muted-foreground col-span-2 text-center py-8">No posts yet.</p>}
+                             {mockPosts?.length === 0 && <p className="text-muted-foreground col-span-2 text-center py-8">No posts yet.</p>}
                         </div>
                     </TabsContent>
 
                     <TabsContent value="polls" className="mt-0 p-4">
                         <div className="grid gap-8">
-                            {userPolls?.map(poll => (
-                                <PollCard key={poll.id} poll={{ ...poll, author: user }} />
+                            {mockPolls?.map(poll => (
+                                <PollCard key={poll.id} poll={poll} />
                             ))}
-                             {userPolls?.length === 0 && <p className="text-muted-foreground text-center py-8">No polls yet.</p>}
+                             {mockPolls?.length === 0 && <p className="text-muted-foreground text-center py-8">No polls yet.</p>}
                         </div>
                     </TabsContent>
 
                     <TabsContent value="feedback" className="mt-0 p-4">
                         <div className="space-y-4">
-                            {userFeedback?.map(fb => (
+                            {mockFeedback?.map(fb => (
                                 <Card key={fb.id} className="p-4">
                                     <p className="font-semibold text-primary">{fb.companyName}</p>
                                     <p className="text-muted-foreground text-sm mt-1">"{fb.message}"</p>
                                 </Card>
                             ))}
-                             {userFeedback?.length === 0 && <p className="text-muted-foreground text-center py-8">No feedback submitted yet.</p>}
+                             {mockFeedback?.length === 0 && <p className="text-muted-foreground text-center py-8">No feedback submitted yet.</p>}
                         </div>
                     </TabsContent>
                 </Tabs>

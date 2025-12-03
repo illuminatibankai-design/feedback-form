@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { FirebaseClientProvider } from "@/firebase";
-import { AuthModal } from "@/components/features/auth-modal";
 import { ThemeProvider } from "@/components/theme-provider";
 import { MainLayout } from "@/components/layout/main-layout";
 
@@ -25,12 +23,9 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-            <FirebaseClientProvider>
-                <MainLayout>
-                    {children}
-                </MainLayout>
-                <AuthModal />
-            </FirebaseClientProvider>
+            <MainLayout>
+                {children}
+            </MainLayout>
             <Toaster />
         </ThemeProvider>
       </body>

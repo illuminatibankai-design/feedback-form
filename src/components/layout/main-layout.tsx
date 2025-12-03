@@ -4,12 +4,10 @@ import { SidebarProvider, Sidebar, SidebarTrigger } from '@/components/ui/sideba
 import { SidebarNav } from './sidebar-nav';
 import { Button } from '../ui/button';
 import Link from 'next/link';
-import { useUser } from '@/firebase';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '../ui/dropdown-menu';
 import { Bell, MessageCircle, Search } from 'lucide-react';
 import { Input } from '../ui/input';
-import { useAuth } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { ThemeToggle } from '../theme-toggle';
@@ -30,22 +28,35 @@ function RightSidebar() {
 }
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
-  const { user } = useUser();
-  const auth = useAuth();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
+  // Mock user state
+  const [user, setUser] = useState<{ displayName: string; email: string; photoURL: string } | null>(null);
 
   useEffect(() => {
     setIsClient(true);
+    // Simulate user login
+    setUser({
+        displayName: 'Demo User',
+        email: 'demo@example.com',
+        photoURL: 'https://picsum.photos/seed/demouser/100/100'
+    });
   }, []);
   
-  const handleSignOut = async () => {
-    if (auth) {
-      await auth.signOut();
-      router.push('/');
-      router.refresh();
-    }
+  const handleSignOut = () => {
+    setUser(null);
+    router.push('/');
+    router.refresh();
   };
+
+  const handleSignIn = () => {
+    // In a real app, this would open a login modal/page
+    setUser({
+        displayName: 'Demo User',
+        email: 'demo@example.com',
+        photoURL: 'https://picsum.photos/seed/demouser/100/100'
+    });
+  }
 
 
   return (
@@ -104,10 +115,10 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                                 </>
                             ) : (
                                 <>
-                                    <DropdownMenuItem onClick={() => router.push('/?auth=true')}>
+                                    <DropdownMenuItem onClick={handleSignIn}>
                                         Log In
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => router.push('/?auth=signup')}>
+                                    <DropdownMenuItem onClick={handleSignIn}>
                                         Sign Up
                                     </DropdownMenuItem>
                                 </>

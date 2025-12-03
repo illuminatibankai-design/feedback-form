@@ -3,7 +3,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 
 export function SettingsPage() {
@@ -22,11 +21,11 @@ export function SettingsPage() {
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="username">Username</Label>
-                        <Input id="username" defaultValue="Illuminati Bankai" />
+                        <Input id="username" defaultValue="Demo User" />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <Input id="email" type="email" defaultValue="illuminatibankai@gmail.com" />
+                        <Input id="email" type="email" defaultValue="demo@example.com" />
                     </div>
                     <Button>Save Changes</Button>
                 </CardContent>

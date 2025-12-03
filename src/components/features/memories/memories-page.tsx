@@ -2,17 +2,23 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Clock } from "lucide-react";
 import Image from "next/image";
-import { useUser, useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy, where, Timestamp } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
 import { useEffect, useState } from "react";
 
+const mockMemories = [
+    {
+        id: 'mem1',
+        description: "One year ago today, I had this great idea for a smart garden!",
+        mediaUrls: ["https://picsum.photos/seed/memory1/600/400"],
+        createdAt: new Date(new Date().setFullYear(new Date().getFullYear() - 1))
+    }
+];
 
 function MemoryCard({ memory }: { memory: any }) {
     const [timeAgo, setTimeAgo] = useState("...");
     useEffect(() => {
-        if(memory.createdAt?.toDate) {
-            setTimeAgo(formatDistanceToNow(memory.createdAt.toDate(), { addSuffix: true }));
+        if(memory.createdAt) {
+            setTimeAgo(formatDistanceToNow(memory.createdAt, { addSuffix: true }));
         }
     }, [memory.createdAt]);
 
@@ -34,21 +40,16 @@ function MemoryCard({ memory }: { memory: any }) {
 }
 
 export function MemoriesPage() {
-  const { user } = useUser();
-  const firestore = useFirestore();
-
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
-  const start = Timestamp.fromDate(new Date(oneYearAgo.setHours(0, 0, 0, 0)));
-  const end = Timestamp.fromDate(new Date(oneYearAgo.setHours(23, 59, 59, 999)));
-
-  const memoriesRef = useMemoFirebase(() => (user && firestore) ? collection(firestore, 'ideas') : null, [firestore, user]);
-  const memoriesQuery = useMemoFirebase(
-    () => memoriesRef && user ? query(memoriesRef, where("authorId", "==", user.uid), where("createdAt", ">=", start), where("createdAt", "<=", end), orderBy("createdAt", "desc")) : null, 
-    [memoriesRef, user, start, end]
-  );
+  const [memories, setMemories] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   
-  const { data: memories, isLoading } = useCollection(memoriesQuery);
+  useEffect(() => {
+    // Simulate fetching memories
+    setTimeout(() => {
+        setMemories(mockMemories);
+        setIsLoading(false);
+    }, 1000);
+  }, []);
 
   return (
     <div className="space-y-8">

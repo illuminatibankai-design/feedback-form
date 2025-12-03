@@ -3,9 +3,24 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { Button } from "@/components/ui/button";
 import { PlusCircle, MapPin, Calendar, Ticket } from "lucide-react";
 import Image from "next/image";
-import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
-import { collection, query, orderBy } from "firebase/firestore";
 import { useEffect, useState } from "react";
+
+const mockEvents = [
+    {
+        id: "evt1",
+        title: "Innovator's Meetup",
+        imageUrl: "https://picsum.photos/seed/event1/800/300",
+        startTime: { seconds: Math.floor(Date.now() / 1000) + 86400 * 3 }, // 3 days from now
+        location: "Virtual"
+    },
+    {
+        id: "evt2",
+        title: "Design Thinking Workshop",
+        imageUrl: "https://picsum.photos/seed/event2/800/300",
+        startTime: { seconds: Math.floor(Date.now() / 1000) + 86400 * 7 }, // 7 days from now
+        location: "Community Hall"
+    }
+];
 
 function EventCard({ event }: { event: any }) {
     const [formattedDate, setFormattedDate] = useState("...");
@@ -36,10 +51,16 @@ function EventCard({ event }: { event: any }) {
 }
 
 export function EventsPage() {
-    const firestore = useFirestore();
-    const eventsRef = useMemoFirebase(() => firestore ? collection(firestore, 'events') : null, [firestore]);
-    const eventsQuery = useMemoFirebase(() => eventsRef ? query(eventsRef, orderBy('startTime', 'desc')) : null, [eventsRef]);
-    const { data: events, isLoading } = useCollection(eventsQuery);
+    const [events, setEvents] = useState<any[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        // Simulate fetching events
+        setTimeout(() => {
+            setEvents(mockEvents);
+            setIsLoading(false);
+        }, 1000);
+    }, []);
 
     return (
         <div className="space-y-8">
