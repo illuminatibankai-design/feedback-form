@@ -93,7 +93,7 @@ export function FeedbackForm() {
         </h1>
         <div className="mt-2">
             <p className="text-primary-foreground/80 mt-1">
-                Got a brilliant idea for a company? Share it here and help them improve.
+                send your feedback to companies
             </p>
         </div>
       </div>
