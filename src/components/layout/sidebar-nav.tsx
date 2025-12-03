@@ -12,8 +12,7 @@ import {
   Home,
   User,
   MessageSquare,
-  Users,
-  History,
+  TrendingUp,
   Calendar,
   Heart,
   Settings,
@@ -24,14 +23,13 @@ const mainNav = [
   { href: "/", label: "Home", icon: Home },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/chat", label: "Messages", icon: MessageSquare },
-  { href: "/friends", label: "Friends", icon: Users },
   { href: "/polls", label: "Polls", icon: BarChart2 },
   { href: "/feedback", label: "Feedback", icon: Heart },
+  { href: "/tracking", label: "Tracking", icon: TrendingUp },
 
 ];
 
 const libraryNav = [
-  { href: "/memories", label: "Memories", icon: History },
   { href: "/events", label: "Events", icon: Calendar },
 ]
 
