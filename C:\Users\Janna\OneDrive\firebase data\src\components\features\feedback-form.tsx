@@ -12,12 +12,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Send, CheckCircle, Building, Sparkles, Search, Rocket } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { collection, serverTimestamp } from "firebase/firestore";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useFirestore, addDocumentNonBlocking, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 
 
@@ -51,8 +49,6 @@ export function FeedbackForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const firestore = useFirestore();
-  const { user } = useUser();
   const router = useRouter();
 
 
@@ -70,34 +66,18 @@ export function FeedbackForm() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      router.push('/?auth=true');
-      return;
-    }
     setIsSubmitting(true);
-    try {
-      const feedbackCollection = collection(firestore, 'users', user.uid, 'feedback');
-      addDocumentNonBlocking(feedbackCollection, {
-        ...values,
-        createdAt: serverTimestamp(),
-      });
-      toast({
-          title: "Feedback Sent!",
-          description: `Your feedback for ${values.companyName} has been submitted.`,
-          action: <CheckCircle className="text-green-500" />,
-      });
-      form.reset();
-      setSelectedCompany(null);
-    } catch (error) {
-        console.error("Error submitting feedback:", error);
-        toast({
-            variant: "destructive",
-            title: "Uh oh! Something went wrong.",
-            description: "Could not submit your feedback. Please try again.",
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+    // Mock submission
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setIsSubmitting(false);
+
+    toast({
+        title: "Feedback Sent!",
+        description: `Your feedback for ${values.companyName} has been submitted.`,
+        action: <CheckCircle className="text-green-500" />,
+    });
+    form.reset();
+    setSelectedCompany(null);
   }
   
   const filteredCompanies = companies.filter((company) =>
@@ -105,7 +85,7 @@ export function FeedbackForm() {
   );
 
   return (
-    <div className="w-full max-w-2xl space-y-8">
+    <div className="w-full max-w-2xl mx-auto space-y-8">
       <div className="text-center p-4 rounded-lg bg-gradient-to-r from-primary to-purple-500 text-primary-foreground shadow-lg">
         <h1 className="text-3xl font-bold tracking-tight flex items-center justify-center gap-2">
             <Sparkles className="w-6 h-6"/>
@@ -115,20 +95,22 @@ export function FeedbackForm() {
             <p className="text-primary-foreground/80 mt-1">
                 Got a brilliant idea for a company? Share it here and help them improve.
             </p>
-          <Button asChild variant="secondary" className="mt-4 bg-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/30">
-              <Link href="/list-startup">
-                  <Rocket className="mr-2 h-4 w-4" />
-                  List Your Startup
-              </Link>
-          </Button>
         </div>
       </div>
       
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold flex items-center gap-2 text-foreground">
-            <Building className="w-5 h-5"/>
-            1. Select a Company
-        </h2>
+        <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold flex items-center gap-2 text-foreground">
+                <Building className="w-5 h-5"/>
+                1. Select a Company
+            </h2>
+            <Button asChild variant="secondary">
+              <Link href="/list-startup">
+                  <Rocket className="mr-2 h-4 w-4" />
+                  List Your Startup
+              </Link>
+            </Button>
+        </div>
         <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input

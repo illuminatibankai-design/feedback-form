@@ -11,9 +11,6 @@ import { Input } from "@/components/ui/input";
 import { Rocket, UploadCloud, CheckCircle, X } from "lucide-react";
 import { useState, ChangeEvent } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useUser, useFirestore, useFirebaseApp, addDocumentNonBlocking } from "@/firebase";
-import { collection, serverTimestamp } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -28,9 +25,6 @@ export function ListStartupForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
-  const { user } = useUser();
-  const firestore = useFirestore();
-  const firebaseApp = useFirebaseApp();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof listStartupSchema>>({
@@ -67,53 +61,25 @@ export function ListStartupForm() {
   }
 
   async function onSubmit(values: z.infer<typeof listStartupSchema>) {
-    if (!user) {
-      router.push('/?auth=true');
-      return;
-    }
     if (!logoFile) {
         toast({ variant: "destructive", title: "Logo required", description: "Please upload a logo for your startup." });
         return;
     }
 
     setIsSubmitting(true);
+    // Mock submission
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    toast({
+        title: "Startup Listed!",
+        description: `${values.name} is now listed. Good luck!`,
+        action: <CheckCircle className="text-green-500" />,
+    });
 
-    try {
-        const storage = getStorage(firebaseApp);
-        const logoPath = `logos/${user.uid}/${Date.now()}_${logoFile.name}`;
-        const storageRef = ref(storage, logoPath);
-        const snapshot = await uploadBytes(storageRef, logoFile);
-        const logoUrl = await getDownloadURL(snapshot.ref);
-
-        const startupsCollection = collection(firestore, "startups");
-        const startupData = {
-            ...values,
-            authorId: user.uid,
-            logoUrl,
-            createdAt: serverTimestamp(),
-        };
-
-        await addDocumentNonBlocking(startupsCollection, startupData);
-
-        toast({
-            title: "Startup Listed!",
-            description: `${values.name} is now listed. Good luck!`,
-            action: <CheckCircle className="text-green-500" />,
-        });
-
-        form.reset();
-        removeLogo();
-        router.push('/'); // Redirect to home or a new startups list page
-    } catch (error) {
-        console.error("Error listing startup:", error);
-        toast({
-            variant: "destructive",
-            title: "Uh oh! Something went wrong.",
-            description: "Could not list your startup. Please try again.",
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+    form.reset();
+    removeLogo();
+    setIsSubmitting(false);
+    router.push('/'); // Redirect to home or a new startups list page
   }
 
   return (
