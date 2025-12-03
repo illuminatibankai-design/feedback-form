@@ -1,15 +1,15 @@
-# Ideation Station - Project Migration & Deployment Guide
+# Feedback Form - Project Migration & Deployment Guide
 
 This project was bootstrapped in Firebase Studio. Follow these steps to take full control of your project, move it to GitHub, and deploy it.
 
 ## Part 1: Get the Code on Your Computer
 
-1.  **Create a Folder:** Create a new, empty folder on your computer named `ideation-station-app`.
-2.  **Copy Files:** Manually copy all the files and folders from the final XML output provided by the AI into the `ideation-station-app` folder you just created. Make sure you create the `.env.local` file as well.
+1.  **Create a Folder:** Create a new, empty folder on your computer named `feedback-form-app`.
+2.  **Copy Files:** Manually copy all the files and folders from the final XML output provided by the AI into the `feedback-form-app` folder you just created.
 
 ## Part 2: Run The Project Locally
 
-1.  **Open Terminal:** Open a terminal/command prompt inside your `ideation-station-app` folder.
+1.  **Open Terminal:** Open a terminal/command prompt inside your `feedback-form-app` folder.
 2.  **Install Dependencies:** This command reads your `package.json` file and installs all the necessary libraries for the project to run.
     ```bash
     npm install

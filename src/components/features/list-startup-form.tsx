@@ -103,7 +103,7 @@ export function ListStartupForm() {
                 <FormItem>
                   <FormLabel>Startup Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Ideation Station" {...field} />
+                    <Input placeholder="e.g., Feedback Form" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

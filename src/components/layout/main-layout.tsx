@@ -65,7 +65,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b bg-card px-4 lg:px-6">
                 <div className='flex items-center gap-4'>
                     <Link href="/" className="flex items-center gap-2 font-semibold text-primary text-lg">
-                        <span>Ideation Station</span>
+                        <span>Feedback Form</span>
                     </Link>
                     <div className="relative hidden md:block">
                         <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
