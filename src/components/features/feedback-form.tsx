@@ -12,12 +12,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Send, CheckCircle, Building, Sparkles, Search, Rocket } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { collection, serverTimestamp } from "firebase/firestore";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useFirestore, addDocumentNonBlocking, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 
 
@@ -51,8 +49,6 @@ export function FeedbackForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const firestore = useFirestore();
-  const { user } = useUser();
   const router = useRouter();
 
 
@@ -70,36 +66,18 @@ export function FeedbackForm() {
   };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-      router.push('?auth=true');
-      return;
-    }
-    if(!firestore) return;
     setIsSubmitting(true);
-    try {
-      const feedbackCollection = collection(firestore, 'users', user.uid, 'feedback');
-      addDocumentNonBlocking(feedbackCollection, {
-        ...values,
-        authorId: user.uid,
-        createdAt: serverTimestamp(),
-      });
-      toast({
-          title: "Feedback Sent!",
-          description: `Your feedback for ${values.companyName} has been submitted.`,
-          action: <CheckCircle className="text-green-500" />,
-      });
-      form.reset();
-      setSelectedCompany(null);
-    } catch (error) {
-        console.error("Error submitting feedback:", error);
-        toast({
-            variant: "destructive",
-            title: "Uh oh! Something went wrong.",
-            description: "Could not submit your feedback. Please try again.",
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
+    // Mock submission
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    setIsSubmitting(false);
+
+    toast({
+        title: "Feedback Sent!",
+        description: `Your feedback for ${values.companyName} has been submitted.`,
+        action: <CheckCircle className="text-green-500" />,
+    });
+    form.reset();
+    setSelectedCompany(null);
   }
   
   const filteredCompanies = companies.filter((company) =>
